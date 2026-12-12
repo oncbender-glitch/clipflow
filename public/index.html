@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipFlow AI — Free YouTube CTR & Hook Optimizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+
+  <!-- Navbar -->
+  <nav class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <span class="bg-indigo-600 text-white font-bold px-2.5 py-1 rounded-lg">CF</span>
+        <span class="font-bold text-xl tracking-tight">ClipFlow<span class="text-indigo-400">.ai</span></span>
+      </div>
+      <div id="nav-logged-out" class="flex gap-3">
+        <button onclick="openAuthModal('login')" class="px-4 py-2 text-sm text-slate-300 hover:text-white">Log In</button>
+        <button onclick="openAuthModal('register')" class="px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 rounded-lg font-semibold">Create Free Account</button>
+      </div>
+      <div id="nav-logged-in" class="hidden flex items-center gap-3">
+        <span id="user-badge" class="text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-emerald-300 font-medium"></span>
+        <button onclick="logout()" class="text-xs text-slate-400 hover:text-white">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Landing Hero -->
+  <section id="landing-view" class="max-w-4xl mx-auto px-4 py-24 text-center">
+    <span class="inline-block bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full mb-5">
+      100% FREE • UNLIMITED AUDITS
+    </span>
+    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+      Turn Low-Click Videos Into <span class="text-indigo-400">Viral CTR Winners</span>
+    </h1>
+    <p class="text-slate-400 text-lg max-w-2xl mx-auto mb-10">
+      Test your YouTube title, opening hook, and thumbnail concept before you publish. Get an instant CTR score and 5 high-converting A/B rewrites for free.
+    </p>
+    <div class="flex justify-center gap-4">
+      <button onclick="openAuthModal('register')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold text-lg shadow-lg shadow-indigo-600/20">
+        Start Using ClipFlow Free →
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <main id="dashboard-view" class="hidden max-w-6xl mx-auto px-4 py-10">
+
+    <!-- Account & Memory Access Banner -->
+    <div id="memory-access-banner" class="bg-slate-900 border border-slate-800 p-4 rounded-2xl mb-8">
+      <div class="flex flex-wrap justify-between items-center gap-3 text-xs">
+        <div>
+          <span class="font-bold text-indigo-300 uppercase tracking-wide">Account & Memory Access Active</span>
+          <p id="memory-summary-text" class="text-slate-400 mt-0.5">
+            Accessing your email, browser session token, and saved audit history.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="toggleAccessDetails()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200 font-semibold">
+            What We Access
+          </button>
+          <button type="button" onclick="clearSavedMemory()" class="px-3 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 rounded-lg text-rose-300 font-semibold">
+            Clear Saved Memory
+          </button>
+          <button type="button" onclick="logout()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 font-semibold">
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <div id="access-details-panel" class="hidden mt-4 pt-4 border-t border-slate-800 grid sm:grid-cols-3 gap-3 text-xs"></div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-8">
+      <!-- Left Input Panel -->
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 p-6 rounded-2xl h-fit">
+        <h2 class="text-xl font-bold mb-1">New CTR & Hook Audit</h2>
+        <p class="text-xs text-slate-400 mb-6">Analyze your video packaging before hitting publish — completely free.</p>
+
+        <form id="audit-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Draft Video Title</label>
+            <input type="text" id="video-title" required placeholder="e.g., How I Built an Arduino Radar in 10 Minutes"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Channel Niche</label>
+            <select id="video-niche" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+              <option value="Tech & Coding">Tech & Coding</option>
+              <option value="Gaming & Edits">Gaming & Edits</option>
+              <option value="Finance & Business">Finance & Business</option>
+              <option value="Fitness & Calisthenics">Fitness & Calisthenics</option>
+              <option value="Education & Science">Education & Science</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Opening 5-Second Hook (Optional)</label>
+            <textarea id="video-hook" rows="3" placeholder="What do you say in the first 5 seconds to stop viewers from clicking away?"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <button type="submit" id="audit-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold text-sm transition">
+            Run Free CTR Audit
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Results & History Panel -->
+      <div class="lg:col-span-7 space-y-6">
+        <div id="result-card" class="hidden bg-slate-900 border border-slate-800 p-6 rounded-2xl">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-5">
+            <div>
+              <span class="text-xs text-slate-400 uppercase font-semibold">Predicted CTR Score</span>
+              <h3 id="score-display" class="text-4xl font-extrabold text-emerald-400 mt-1">--/100</h3>
+            </div>
+            <span class="bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-xs px-3 py-1 rounded-full font-semibold">Audit Complete</span>
+          </div>
+
+          <div class="mb-5">
+            <h4 class="text-xs uppercase font-bold text-slate-400 mb-2">Diagnostic Breakdown</h4>
+            <ul id="feedback-list" class="space-y-1.5 text-sm text-slate-300"></ul>
+          </div>
+
+          <div class="mb-5 bg-slate-950 border border-slate-800 p-4 rounded-xl">
+            <h4 class="text-xs uppercase font-bold text-emerald-400 mb-1">5-Second Hook & Retention Analysis</h4>
+            <p id="hook-analysis-text" class="text-sm text-slate-300"></p>
+          </div>
+
+          <div class="mb-5">
+            <h4 class="text-xs uppercase font-bold text-indigo-400 mb-2">5 High-CTR Title Rewrites</h4>
+            <div id="variations-list" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl">
+            <h4 class="text-xs uppercase font-bold text-amber-400 mb-1">Recommended Thumbnail Visual</h4>
+            <p id="thumbnail-idea" class="text-sm text-slate-300"></p>
+          </div>
+        </div>
+
+        <!-- Past Audits -->
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl">
+          <h3 class="font-bold text-base mb-4">Recent Audit History (Saved Memory)</h3>
+          <div id="history-list" class="space-y-3 text-sm text-slate-400">
+            <p>No audits yet. Run your first title check on the left!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-slate-700 max-w-md w-full p-6 rounded-2xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 id="auth-title" class="text-xl font-bold">Create Free Account</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 mb-4 text-xs text-slate-300">
+        <p class="font-semibold text-indigo-300 mb-1.5">What this account accesses & remembers:</p>
+        <ul class="space-y-1 text-slate-400">
+          <li>• <strong class="text-slate-200">Email & Password Hash:</strong> Used for account sign-in and identity.</li>
+          <li>• <strong class="text-slate-200">Audit Memory:</strong> Saves your video titles, niches, CTR scores, and hooks in <code class="text-slate-300">db.json</code>.</li>
+          <li>• <strong class="text-slate-200">Session Token:</strong> Stored locally in your browser until you log out.</li>
+        </ul>
+      </div>
+
+      <form id="auth-form" class="space-y-4">
+        <input type="email" id="auth-email" required placeholder="you@channel.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm" />
+        <input type="password" id="auth-password" required placeholder="Password (min 6 characters)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm" />
+        <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
+        <button type="submit" id="auth-submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg font-bold text-sm">Continue</button>
+      </form>
+      <p class="text-xs text-slate-400 mt-4 text-center">
+        <span id="auth-switch-text">Already have an account?</span>
+        <button type="button" onclick="toggleAuthMode()" id="auth-switch-btn" class="text-indigo-400 font-semibold underline ml-1">Log in</button>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    let authMode = 'register';
+    let token = localStorage.getItem('clipflow_token');
+
+    function openAuthModal(mode) {
+      authMode = mode;
+      document.getElementById('auth-title').innerText = mode === 'register' ? 'Create Free Account' : 'Welcome Back';
+      document.getElementById('auth-switch-text').innerText = mode === 'register' ? 'Already have an account?' : 'Need an account?';
+      document.getElementById('auth-switch-btn').innerText = mode === 'register' ? 'Log in' : 'Sign up free';
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function toggleAuthMode() {
+      openAuthModal(authMode === 'register' ? 'login' : 'register');
+    }
+
+    function toggleAccessDetails() {
+      document.getElementById('access-details-panel').classList.toggle('hidden');
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errEl.innerText = data.error || 'Authentication failed';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem('clipflow_token', data.token);
+      token = data.token;
+      closeAuthModal();
+      loadDashboard();
+    });
+
+    async function loadDashboard() {
+      if (!token) return;
+      const res = await fetch('/api/me', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        logout();
+        return;
+      }
+
+      const { user, history, accessDisclosure } = await res.json();
+      document.getElementById('landing-view').classList.add('hidden');
+      document.getElementById('nav-logged-out').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+      document.getElementById('nav-logged-in').classList.remove('hidden');
+
+      document.getElementById('user-badge').innerText = `FREE • Unlimited`;
+      renderAccessDisclosure(user, history, accessDisclosure);
+      renderHistory(history);
+    }
+
+    function renderAccessDisclosure(user, history, accessDisclosure) {
+      document.getElementById('memory-summary-text').innerText =
+        `Signed in as ${user.email} (Unlimited Free Access). Accessing your account profile, browser token, and ${history.length} saved audit record(s).`;
+
+      const panel = document.getElementById('access-details-panel');
+      if (accessDisclosure && Array.isArray(accessDisclosure.accessedData)) {
+        panel.innerHTML = accessDisclosure.accessedData.map(item => `
+          <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-semibold text-slate-200">${item.category}</span>
+              <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">${item.status}</span>
+            </div>
+            <p class="text-slate-400">${item.detail}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderHistory(history) {
+      const list = document.getElementById('history-list');
+      if (!history || history.length === 0) {
+        list.innerHTML = '<p>No audits yet. Run your first title check on the left!</p>';
+        return;
+      }
+
+      list.innerHTML = history.map(item => `
+        <div class="flex justify-between items-center bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl">
+          <div>
+            <div class="font-semibold text-slate-200">${item.original_title}</div>
+            <div class="text-xs text-slate-500">${item.niche}</div>
+          </div>
+          <span class="font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg">${item.ctr_score}/100</span>
+        </div>
+      `).join('');
+    }
+
+    async function clearSavedMemory() {
+      const res = await fetch('/api/memory', {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        document.getElementById('result-card').classList.add('hidden');
+        loadDashboard();
+      }
+    }
+
+    document.getElementById('audit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('audit-btn');
+      const title = document.getElementById('video-title').value;
+      const niche = document.getElementById('video-niche').value;
+      const hook = document.getElementById('video-hook').value;
+
+      btn.disabled = true;
+      btn.innerText = 'Analyzing Packaging...';
+
+      try {
+        const res = await fetch('/api/audit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ title, niche, hook })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error);
+          return;
+        }
+
+        const { result } = data;
+        document.getElementById('result-card').classList.remove('hidden');
+        document.getElementById('score-display').innerText = `${result.ctrScore}/100`;
+        document.getElementById('feedback-list').innerHTML = result.feedback.map(f => `<li>• ${f}</li>`).join('');
+        document.getElementById('hook-analysis-text').innerText = result.hookAnalysis || '';
+        document.getElementById('variations-list').innerHTML = result.variations.map(v => `
+          <div class="bg-slate-950 border border-slate-800 px-3 py-2 rounded-lg text-sm flex justify-between items-center">
+            <span>${v}</span>
+            <button onclick="navigator.clipboard.writeText('${v.replace(/'/g, "\\'")}')" class="text-xs text-indigo-400 hover:underline ml-2">Copy</button>
+          </div>
+        `).join('');
+        document.getElementById('thumbnail-idea').innerText = result.thumbnailConcept;
+
+        loadDashboard();
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Run Free CTR Audit';
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem('clipflow_token');
+      token = null;
+      location.reload();
+    }
+
+    if (token) loadDashboard();
+  </script>
+</body>
+</html>
